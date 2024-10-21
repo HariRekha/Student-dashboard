@@ -1,0 +1,106 @@
+<!-- templates/edit_student.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Edit Student - {{ student.full_name }}</h2>
+        <hr>
+        <form method="post">
+            {% csrf_token %}
+            <h4>Student Details</h4>
+            <div class="mb-3">
+                <label for="full_name" class="form-label">Full Name</label>
+                <input type="text" name="full_name" id="full_name" class="form-control" value="{{ student.full_name }}">
+            </div>
+            <div class="mb-3">
+                <label for="contact" class="form-label">Contact</label>
+                <input type="text" name="contact" id="contact" class="form-control" value="{{ student.contact }}">
+            </div>
+            <div class="mb-3">
+                <label for="regulation" class="form-label">Regulation</label>
+                <input type="text" name="regulation" id="regulation" class="form-control" value="{{ student.regulation }}">
+            </div>
+            <div class="mb-3">
+                <label for="counselor_name" class="form-label">Counselor Name</label>
+                <input type="text" name="counselor_name" id="counselor_name" class="form-control" value="{{ student.counselor_name }}">
+            </div>
+            <div class="mb-3">
+                <label for="crt_status" class="form-label">CRT Status</label>
+                <input type="text" name="crt_status" id="crt_status" class="form-control" value="{{ student.crt_status }}">
+            </div>
+            <div class="mb-3">
+                <label for="hobbies_and_interests" class="form-label">Hobbies & Interests</label>
+                <textarea name="hobbies_and_interests" id="hobbies_and_interests" class="form-control">{{ student.hobbies_and_interests }}</textarea>
+            </div>
+
+            <h4>SIL Points</h4>
+            <div class="mb-3">
+                <label for="tech" class="form-label">Tech</label>
+                <input type="number" name="tech" id="tech" class="form-control" value="{{ sil_points.tech }}">
+            </div>
+            <div class="mb-3">
+                <label for="lch" class="form-label">LCH</label>
+                <input type="number" name="lch" id="lch" class="form-control" value="{{ sil_points.lch }}">
+            </div>
+            <div class="mb-3">
+                <label for="hwb" class="form-label">HWB</label>
+                <input type="number" name="hwb" id="hwb" class="form-control" value="{{ sil_points.hwb }}">
+            </div>
+            <div class="mb-3">
+                <label for="eso" class="form-label">ESO</label>
+                <input type="number" name="eso" id="eso" class="form-control" value="{{ sil_points.eso }}">
+            </div>
+            <div class="mb-3">
+                <label for="iie" class="form-label">IIE</label>
+                <input type="number" name="iie" id="iie" class="form-control" value="{{ sil_points.iie }}">
+            </div>
+
+            <h4>Semesters</h4>
+            {% for semester_name, semester, courses in semester_data %}
+                {% if semester %}
+                    <h5>{{ semester_name }}</h5>
+                    <div class="mb-3">
+                        <label for="sgpa_{{ semester_name|lower }}" class="form-label">SGPA</label>
+                        <input type="number" step="0.01" name="sgpa_{{ semester_name|lower }}" class="form-control" value="{{ semester.sgpa }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="cgpa_{{ semester_name|lower }}" class="form-label">CGPA</label>
+                        <input type="number" step="0.01" name="cgpa_{{ semester_name|lower }}" class="form-control" value="{{ semester.cgpa }}">
+                    </div>
+
+                    <h6>Courses</h6>
+                    {% for course_option in course_options %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="{{ course_option.course_name }}_checked_{{ semester_name|lower }}" id="{{ course_option.course_name }}_checked_{{ semester_name|lower }}" {% if course_option.course_name in courses|map(attribute='course_name') %}checked{% endif %}>
+                            <label class="form-check-label" for="{{ course_option.course_name }}_checked_{{ semester_name|lower }}">
+                                {{ course_option.course_name }} ({{ course_option.credits }} credits)
+                            </label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ course_option.course_name }}_grade_{{ semester_name|lower }}" class="form-label">Grade</label>
+                            <input type="text" name="{{ course_option.course_name }}_grade_{{ semester_name|lower }}" class="form-control" value="{% for course in courses %}{% if course.course_name == course_option.course_name %}{{ course.grade }}{% endif %}{% endfor %}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ course_option.course_name }}_attendance_{{ semester_name|lower }}" class="form-label">Attendance (%)</label>
+                            <input type="number" name="{{ course_option.course_name }}_attendance_{{ semester_name|lower }}" class="form-control" value="{% for course in courses %}{% if course.course_name == course_option.course_name %}{{ course.attendance }}{% endif %}{% endfor %}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ course_option.course_name }}_backlog_{{ semester_name|lower }}" class="form-label">Backlog</label>
+                            <input type="number" name="{{ course_option.course_name }}_backlog_{{ semester_name|lower }}" class="form-control" value="{% for course in courses %}{% if course.course_name == course_option.course_name %}{{ course.backlog }}{% endif %}{% endfor %}">
+                        </div>
+                        <hr>
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary mt-4">Save Changes</button>
+        </form>
+    </div>
+</body>
+</html>
