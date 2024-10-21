@@ -1,11 +1,22 @@
 # students/models.py
 from django.db import models
+import datetime
+
+class Specialization(models.Model):
+    specialization = models.CharField(max_length=100)
+    YEAR_CHOICES = [(f'y{year}', f'y{year}') for year in range(21, datetime.datetime.now().year - 2000 + 1)]
+    year = models.CharField(max_length=3, choices=YEAR_CHOICES)
+
+    def __str__(self):
+        return f"{self.specialization} - {self.year}"
 
 class Student(models.Model):
     student_id = models.CharField(max_length=20, primary_key=True)
     full_name = models.CharField(max_length=100)
     regulation = models.CharField(max_length=50)
     counselor_name = models.CharField(max_length=100)
+    Specialization = models.CharField(max_length=50,null=True)
+    Hostler = models.CharField(max_length=100, null=True)
     crt_status = models.CharField(max_length=50)
     hobbies_and_interests = models.TextField(blank=True, null=True)
     contact = models.CharField(max_length=15, blank=True, null=True)
@@ -102,7 +113,7 @@ class Course(models.Model):
     code = models.CharField(max_length=50, blank=True)
     category = models.CharField(max_length=50, default='General')
     attendance = models.FloatField(default=0)
-    backlog = models.IntegerField(default=0)
+    backlog = models.CharField(max_length=50, blank=True)
 
     # Generic relation to handle different semester models
     semester_content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
@@ -113,12 +124,12 @@ class Course(models.Model):
         return f"{self.course_name} - {self.code}"
 
 
-class CourseOptions(models.Model):
-    course_name = models.CharField(max_length=255, unique=True)
-    credits = models.IntegerField(default=0)
-    mode = models.CharField(max_length=50, default='N/A')
-    code = models.CharField(max_length=50, blank=True)
-    category = models.CharField(max_length=50, default='General')
-
-    def __str__(self):
-        return self.course_name
+# class CourseOptions(models.Model):
+#     course_name = models.CharField(max_length=255, unique=True)
+#     credits = models.IntegerField(default=0)
+#     mode = models.CharField(max_length=50, default='N/A')
+#     code = models.CharField(max_length=50, blank=True)
+#     category = models.CharField(max_length=50, default='General')
+#
+#     def __str__(self):
+#         return self.course_name

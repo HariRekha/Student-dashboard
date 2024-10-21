@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students in {{ specialization }}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container my-4">
+        <div class="text mt-4">
+            <a href="/" class="btn btn-primary">Back to Home</a>
+        </div>
+        <div class="text mt-4">
+            <a href="{% url 'students:download_specialization_csv' specialization=specialization year=year %}" style="text-decoration: none;">
+                        Download_CSV
+            </a>
+        </div>
+        <h1 class="text-center">Students in {{ specialization }} ({{ year }})</h1>
+        <div class="table-responsive mt-4">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">Student ID</th>
+                        <th scope="col">Full Name</th>
+                        <th scope="col">CRT Status</th>
+                        <th scope="col">Hostler/Day Scholar</th>
+                        <th scope="col">Regulation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td> <a href="{% url 'students:student_dashboard' student_id=student.student_id %}">{{ student.student_id }}</a>   </td>
+                        <td>{{ student.full_name }}</td>
+                        <td>{{ student.crt_status }}</td>
+                        <td>{{ student.Hostler }}</td>
+                        <td>{{ student.regulation }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No students found in this specialization for the selected year.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

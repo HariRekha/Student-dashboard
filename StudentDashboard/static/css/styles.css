@@ -1,0 +1,165 @@
+/* General Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+body {
+    background-color: #f5f5f5;
+    color: #333;
+}
+/* Navbar styling */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #333;
+    color: white;
+}
+
+.navbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.navbar-controls select,
+.navbar-controls button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.navbar-controls select {
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+.navbar-controls button {
+    background-color: #36A2EB;
+    color: white;
+}
+
+.navbar-controls button:hover {
+    background-color: #2b8cc5;
+}
+
+/* Dynamic Year Heading */
+h1 {
+    text-align: center;
+    margin: 20px 0;
+    font-size: 2.5rem;
+    color: #333;
+}
+
+.logo .logoWebsico {
+    height: 40px;
+    width: 70px;
+}
+.logo .logoKL {
+    height: 50px;
+    width: 160px;
+}
+.search-bar input {
+    width: 200px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+}
+
+/* Charts Section */
+.charts-section {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    margin: 30px 0;
+}
+.chart-container {
+    width: 300px;
+    text-align: center;
+}
+
+.tables-section {
+    display: flex;
+    gap: 20px; /* Space between tables */
+    justify-content: space-around;
+    margin: 20px;
+    flex-wrap: wrap; /* Allows tables to wrap to the next line */
+}
+
+.table-container {
+    width: 45%; /* Default width for larger screens */
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+    text-align: center;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+a {
+    text-decoration: none;
+    color: #36A2EB;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+    color: #FF6384;
+}
+
+/* Responsive Design: Stack tables on small screens */
+@media (max-width: 768px) {
+    .tables-section {
+        flex-direction: column; /* Stack tables vertically */
+        gap: 15px; /* Smaller gap */
+    }
+
+    .table-container {
+        width: 100%; /* Full width on smaller screens */
+        padding: 10px;
+    }
+
+    table {
+        font-size: 14px; /* Smaller font size for better readability */
+    }
+
+    th, td {
+        padding: 8px; /* Adjust cell padding */
+    }
+}
+
+footer {
+    background-color: #333;
+    color: white;
+    text-align: center;
+    padding: 10px 0;
+    position: relative;
+    bottom: 0;
+}

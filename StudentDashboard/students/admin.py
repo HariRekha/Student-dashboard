@@ -1,8 +1,10 @@
 # students/admin.py
 from django.contrib import admin
 from django.contrib.admin import SimpleListFilter
-from .models import Student, SILPoints, Semester1, Semester2, Semester3, Semester4, Semester5, Semester6, Semester7, Semester8, Course
+from .models import Student, SILPoints, Semester1, Semester2, Semester3, Semester4, Semester5, Semester6, Semester7, Semester8, Course, Specialization
 
+
+admin.site.register(Specialization)
 # Custom filter for filtering by student regulation
 class StudentRegulationFilter(SimpleListFilter):
     title = 'Student Regulation'
