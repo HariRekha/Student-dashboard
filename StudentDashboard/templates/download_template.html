@@ -1,34 +1,498 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Download Semester Template</title>
-</head>
-<body>
-    <h1>Download Semester Template</h1>
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <label for="year">Select Year:</label>
-        <select name="year" id="year" required>
-            <option value="">Select</option>
-            <option value="22">Y22</option>
-            <option value="21">Y21</option>
-        </select>
-        <br><br>
 
-        <label for="semester">Select Semester:</label>
-        <select name="semester" id="semester" required>
-            <option value="">Select</option>
-            {% for i in semesters %}
-            <option value="{{ i }}">Semester {{ i }}</option>
-            {% endfor %}
-        </select>
-        <br><br>
+{% extends "base.html" %}
 
-        <label for="course_csv">Upload Course CSV:</label>
-        <input type="file" name="course_csv" id="course_csv" accept=".csv" required>
-        <br><br>
 
-        <button type="submit">Download Template</button>
-    </form>
-</body>
-</html>
+ {% load static %}
+ {% block styles %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Edu+AU+VIC+WA+NT+Pre:wght@400..700&family=Faculty+Glyphic&family=Host+Grotesk:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
+ <style>
+    :root{
+
+--first-color:  #16423C;
+--first-special:  #0F3D3E;
+--first-hover: #0F3D3E;
+--special-clr:#f4b805;
+--second-color: #F5F7F8;
+--second-hover: #000000;
+--third-part:#dfdfdf;
+--scroll-color: #f6fcff;
+--background-clr: #F1F1F1;
+}
+
+
+ body {
+            font-family: 'Host Grotesk', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            background-color: var(--background-clr);
+            color: var(--first-color);
+        }
+        ul {
+	        list-style: none;
+        }
+        .breadcrumb-holder {
+            padding: 0 0 15px;
+            overflow-x: auto; /* Enables horizontal scrolling */
+            white-space: nowrap; /* Prevents wrapping of content */
+            -ms-overflow-style: none; /* Hides scrollbars in Internet Explorer */
+            scrollbar-width: none; /* Hides scrollbars in Firefox */
+        }
+
+        .breadcrumb-holder::-webkit-scrollbar {
+            display: none; /* Hides scrollbars in WebKit-based browsers like Chrome and Safari */
+        }
+
+        .breadcrumb-holder ul {
+            display: flex;
+            margin: 0;
+            padding: 0;
+            box-sizing: inherit;
+        }
+        .breadcrumb-holder li:last-of-type a {
+            cursor: text;
+        }
+        .breadcrumb-holder li a, .breadcrumb-holder li a:link, .breadcrumb-holder li a:visited {
+            text-decoration: none;
+            display: block;
+         }
+        .basic-breadcrumbs li {
+            margin: 0 8px 0 0;
+        }
+        .basic-breadcrumbs li a, .basic-breadcrumbs li a:link, .basic-breadcrumbs li a:visited {
+            padding: 5px 8px;
+            color: var(--first-color);
+            position: relative;
+        }
+        .basic-breadcrumbs li a:before {
+            content: "";
+            position: absolute;
+            border: 5px solid transparent;
+            border-right: none;
+            border-left: 5px solid var(--first-color);
+            top: 50%;
+            right: -5px;
+            transform: translate(0, -50%);
+        }
+        .basic-breadcrumbs li:last-of-type a {
+            color: var(--special-clr);
+        }
+        .basic-breadcrumbs li:last-of-type a:before {
+            display: none;
+        }
+        /* Container */
+        .container12 {
+            min-height:100vh ;
+            width:80%;
+            margin: 0 auto;
+            padding: 30px 0;
+        }
+        .container {
+            background-color: var(--third-part);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-top: 50px;
+        }
+        h1 {
+            font-weight: 600;
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--first-color);
+        }
+        /* Dropdown Styles */
+        select {
+            font-family: 'Host Grotesk', sans-serif;
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid var(--first-color);
+            border-radius: 8px;
+            background-color: var(--second-color);
+            transition: border-color 0.3s ease;
+        }
+        select:focus {
+            outline: none;
+            border-color: var(--first-color);
+            box-shadow: 0 0 5px rgba(61, 61, 61, 0.3);
+        }
+        /* Dropdown Options Hover Effect */
+        select option {
+            background-color: var(--second-color); /* Default background */
+            color: var(--first-hover); /* Default text color */
+        }
+        select option:hover {
+            background-color: var(--first-color); /* Hover background */
+            color: var(--second-color); /* Hover text color */
+        }
+        select option:checked {
+            background-color: var(--first-color); /* Selected background */
+            color: var(--second-color); /* Selected text color */
+        }
+        /* Upload Button */
+        .custom-upload {
+            position: relative;
+            display: inline-block;
+        }
+        .custom-upload input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .upload-button {
+            display: inline-block;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--second-color);
+            background-color: var(--first-color);
+            border: none;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .upload-button:hover {
+            background-color: var(--first-hover);
+            transform: translateY(-2px);
+        }
+        .upload-button:active {
+            transform: translateY(0);
+        }
+        /* File Details */
+        .file-details {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--first-hover);
+        }
+        /* Button Container */
+        .button-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid var(--first-color);
+            border-radius: 10px;
+            background-color: var(--second-color);
+        }
+        .button-container::-webkit-scrollbar {
+            height: 6px; /* Adjust the height of the horizontal scrollbar */
+        }
+        /* Style the scrollbar thumb (the draggable part) */
+        .button-container::-webkit-scrollbar-thumb {
+            background-color: var(--first-color); /* Color of the thumb */
+            border-radius: 10px; /* Rounded corners for the thumb */
+            border: 0.5px solid var(--scroll-color); /* Optional: Add a border around the thumb */
+        }
+        /* Style the scrollbar track (background of the scrollbar) */
+        .button-container::-webkit-scrollbar-track {
+            background-color: var(--scroll-color); /* Color of the track */
+            border-radius: 10px; /* Optional: Rounded corners for the track */
+        }
+        /* Hover effect on the thumb */
+        .button-container::-webkit-scrollbar-thumb:hover {
+            background-color: var(--first-hover); /* Color of the thumb when hovered */
+        }
+        /* Buttons */
+        button {
+            font-family: 'Host Grotesk', sans-serif;
+            flex-shrink: 0;
+            padding: 12px 20px;
+            font-size: 14px;
+            color: #fff;
+            background-color: var(--first-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            background-color: var(--first-hover);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+        /* Dropdown Container */
+        .custom-dropdown {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        /* Dropdown Button */
+        .dropdown-btn {
+            width: 100%; /* Ensures the button matches the container width */
+            max-width: 100%; /* Prevents button from exceeding parent width */
+            padding: 12px;
+            font-size: 16px;
+            font-family: 'Host Grotesk', sans-serif;
+            text-align: left;
+            border: 1px solid var(--first-color);
+            border-radius: 8px;
+            background-color: var(--second-color);
+            color: var(--first-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+          }
+
+        .dropdown-btn:hover {
+            background-color: var(--first-hover);
+            color:var(--second-color);
+            border-color: var(--first-color);
+            box-shadow: 0 0 8px var(--first-color), 0 0 15px var(--first-hover);
+        }
+        /* Dropdown Options */
+        .dropdown-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 5px;
+            padding: 0;
+            list-style: none;
+            border: 1px solid var(--first-color);
+            border-radius: 8px;
+            background-color:var(--second-color);
+            display: none;
+            z-index: 10;
+            max-height: 200px; /* Adjust height based on your requirement (approx 4 items here) */
+            overflow-y: auto;
+        }
+
+        .dropdown-options li {
+            color:var(--first-color);
+            padding: 10px;
+            font-size: 16px;
+            font-family: 'Host Grotesk', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dropdown-options li:hover {
+            background-color:var(--first-color);
+            color:var(--second-color);
+        }
+
+        .dropdown-options li:active {
+            background-color: var(--first-hover);
+            color: var(--second-color);
+        }
+        /* Optional: Add scrollbar styles for better appearance */
+        .dropdown-options::-webkit-scrollbar {
+                width: 6px; /* Width of the scrollbar */
+            }
+
+        .dropdown-options::-webkit-scrollbar-thumb {
+            background-color: var(--first-color); /* Scrollbar thumb color */
+            border-radius: 8px;
+        }
+
+        .dropdown-options::-webkit-scrollbar-track {
+            background-color: var(--scroll-color); /* Scrollbar track color */
+        }
+        .drop-up{
+            display: flex;
+            gap:25px;
+        }
+        .button-press{
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            min-width: 100%;
+            margin-top: 20px;
+        }
+        hr {
+            border: 1px solid var(--first-color);
+            margin-bottom: 15px;
+        }
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body{
+                padding: 0px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+
+            select {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .button-container {
+                gap: 10px;
+                padding: 10px;
+            }
+
+            button {
+                padding: 10px 15px;
+                font-size: 12px;
+            }
+            .drop-up{
+                flex-direction: column;
+            }
+            .button-press{
+                align-items: center;
+                flex-direction: column;
+            }
+            .container{
+                padding:35px 20px;
+            }
+        }
+    </style>
+
+{% endblock %}
+{% block yearSelect %}
+
+{% endblock %}
+{% block body %}
+  <div class="container12">
+    <div class="breadcrumb-holder">
+        <ul class="basic-breadcrumbs">
+            <li><a href="/">Home</a></li>
+            <li><a href="/students">Students</a></li>
+            <li><a href="/students/upload">Upload</a></li>
+            <li><a href="/download-template">Download-Template</a></li>
+        </ul>
+      </div>
+      <hr>
+    <div class="container">
+
+        <h1>Download Semester Template</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="drop-up">
+                <div class="custom-dropdown">
+                    <div class="dropdown-btn" role="button">Select Semester</div>
+                    <ul class="dropdown-options">
+                        {% for i in semesters %}
+                        <li value="{{ i }}" onclick="selectOption1(this)">Semester {{ i }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <input type="hidden" name="semester" id="semester-input" required>
+
+                <div class="custom-dropdown">
+                    <div class="dropdown-btn" role="button">Select Year</div>
+                    <ul class="dropdown-options">
+                        <li value="22" onclick="selectOption2(this)">Y22</li>
+                        <li value="21" onclick="selectOption2(this)">Y21</li>
+                    </ul>
+                </div>
+                <input type="hidden" name="year" id="year-input" required>
+            </div>
+
+            <div class="button-press">
+                <div class="custom-upload">
+                    <button type="button" class="upload-button">Upload a File</button>
+                    <input type="file" name="course_csv" id="course_csv" accept=".csv" onchange="showFileDetails(event)" required>
+                </div>
+                <button type="submit">Download Template</button>
+            </div>
+        </form>
+
+
+        <div id="fileDetails" class="file-details"></div>
+
+        <!-- Download Buttons Section -->
+        <div class="button-container">
+            <button onclick="window.location.href='http://127.0.0.1:8000/download_csv_templates/1'">Download Student Data Template</button>
+            <button onclick="window.location.href='http://127.0.0.1:8000/download_csv_templates/2'">Download Sil template</button>
+            <button onclick="window.location.href='http://127.0.0.1:8000/download_csv_templates/3'">Download Specialization Template</button>
+            <button onclick="window.location.href='http://127.0.0.1:8000/download_csv_templates/4'">Download Attendance Template</button>
+            <button onclick="window.location.href='http://127.0.0.1:8000/download_csv_templates/5'">Download Semester Courses Template</button>
+        </div>
+    </div>
+</div>
+    <script>
+        // First Dropdown
+        const dropdownBtn1 = document.querySelectorAll('.dropdown-btn')[0];
+        const dropdownOptions1 = document.querySelectorAll('.dropdown-options')[0];
+
+        dropdownBtn1.addEventListener('click', () => {
+            dropdownOptions1.style.display =
+                dropdownOptions1.style.display === 'block' ? 'none' : 'block';
+        });
+
+        function selectOption1(option) {
+            dropdownBtn1.textContent = option.textContent;
+            dropdownOptions1.style.display = 'none';
+            document.getElementById('semester-input').value = option.getAttribute('value');
+        }
+
+
+        document.addEventListener('click', (event) => {
+            if (!dropdownBtn1.contains(event.target) && !dropdownOptions1.contains(event.target)) {
+                dropdownOptions1.style.display = 'none';
+            }
+        });
+
+        // Second Dropdown
+        const dropdownBtn2 = document.querySelectorAll('.dropdown-btn')[1];
+        const dropdownOptions2 = document.querySelectorAll('.dropdown-options')[1];
+
+        dropdownBtn2.addEventListener('click', () => {
+            dropdownOptions2.style.display =
+                dropdownOptions2.style.display === 'block' ? 'none' : 'block';
+        });
+
+        function selectOption2(option) {
+            dropdownBtn2.textContent = option.textContent;
+            dropdownOptions2.style.display = 'none';
+            document.getElementById('year-input').value = option.getAttribute('value');
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!dropdownBtn2.contains(event.target) && !dropdownOptions2.contains(event.target)) {
+                dropdownOptions2.style.display = 'none';
+            }
+        });
+    </script>
+
+    <script>
+        function showFileDetails(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const fileDetails = document.getElementById('fileDetails');
+                fileDetails.textContent = `File Selected: ${file.name}, Size: ${(file.size / 1024).toFixed(2)} KB`;
+            }
+        }
+    </script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

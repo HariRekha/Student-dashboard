@@ -1,47 +1,27 @@
+{% extends "base.html" %}
+ {% load static %}
+ {% block styles %}
+ <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+{% endblock %}
+  {% block yearSelect %}
 
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    {% load static %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-
-</head>
-<body>
-    <header class="navbar">
-        <div class="logo">
-            <a href="/">
-            <img src="{% static 'images/KL_AI_DS-removebg.png' %}" alt="" class="logoKL">
-            </a>
-            <a href="https://klef.websico.in">
-                <img src="{% static 'images/websico.png' %}" alt="" class="logoWebsico">
-            </a>
-
-        </div>
-        <div class="navbar-controls">
-            <!-- Dropdown -->
+ <!-- Dropdown -->
             <select id="yearDropdown" onchange="updateYear()">
                 <option value="Y21" {% if selected_year == 'Y21' %}selected{% endif %}>Y21</option>
                 <option value="Y22" {% if selected_year == 'Y22' %}selected{% endif %}>Y22</option>
                 <option value="Y23" {% if selected_year == 'Y23' %}selected{% endif %}>Y23</option>
             </select>
 
-            <button onclick="window.location.href='/students/upload';">Upload Files</button>
-
-        </div>
-        <div class="search-bar">
-    <input type="text" id="studentSearch" placeholder="Search..." />
-</div>
-    </header>
-
+{% endblock %}
+{% block body %}
     <main>
-        <h1 id="yearHeading">{{ selected_year }}</h1>
-
+        <div class="find-main">
+            <h1 id="yearHeading">{{ selected_year }} </h1>
+            <div class="find-a">
+            <a href="/unique-courses/{{ selected_year }}/">ALL Courses</a>
+        </div>
+    </div>
+        
         <!-- Charts Section -->
         <section class="charts-section">
             <!-- Regulations Chart -->
@@ -123,9 +103,7 @@
 </section>
     </main>
 
-    <footer>
-        <p>&copy; 2024 <a href="https://klef.websico.in">Websico.</a> All rights reserved.</p>
-    </footer>
+
 
     <script>
         // Update year in URL
@@ -174,6 +152,9 @@
             },
         });
     </script>
+
+
+
 
 <script>
 
@@ -235,26 +216,4 @@
 
 
 </script>
-
-<script>
-    // Your existing functions, like filterTable()...
-
-    // Separate function for handling the 10-digit number and redirect
-    function redirectToStudentDashboard(event) {
-        if (event.key === "Enter") {
-            let searchInput = document.getElementById("studentSearch").value.trim();
-            let regex = /^\d{10}$/; // Match exactly 10 digits
-
-            if (regex.test(searchInput)) {
-                // Replace 'students:student_dashboard' with your actual URL resolver
-                let url = `/students/dashboard/${searchInput}/`;
-                window.location.href = url;
-            }
-        }
-    }
-
-    // Attach event listener for "Enter" key press on the search input
-    document.getElementById("studentSearch").addEventListener("keydown", redirectToStudentDashboard);
-</script>
-</body>
-</html>
+{% endblock %}

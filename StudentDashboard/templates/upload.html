@@ -1,71 +1,452 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Data</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css">
+
+
+{% extends "base.html" %}
+
+
+ {% load static %}
+ {% block styles %}
+
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
-    <style>
+    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+ <style>
+
+:root{
+
+    --first-color:  #16423C;
+    --first-special:  #0F3D3E;
+    --first-hover: #0F3D3E;
+    --special-clr:#f4b805;
+    --second-color: #F5F7F8;
+    --second-hover: #000000;
+    --third-part:#dfdfdf;
+    --scroll-color: #f6fcff;
+    --background-clr: #F1F1F1;
+}
+   /* General Layout */
+        body {
+            font-family: 'Host Grotesk', sans-serif;
+            background-color: var(--background-clr);
+            color: var(--first-color);
+            margin: 0;
+            padding: 0;
+            overflow-y: auto;
+            height: 100%;
+        }
+
+        /* Container */
+        .container {
+            min-height:100vh ;
+            width: 80%;
+            margin: 0 auto;
+            padding: 30px 0;
+        }
+
+
+
+        /* Upload Data Section */
+        h2.text-center {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        hr {
+            border: 1px solid var(--first-hover);
+            margin-bottom: 15px;
+        }
+
+
+        /* Modal Styling */
+        .modal-content {
+            padding: 20px;
+            border-radius: 10px;
+            background-color: var(--second-color);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding:25px;
+            margin: 5% auto 15% auto; /* 5% from the top, 15% from the bottom and centered */
+            border: 1px solid var(--first-color);
+            width: 80%; /* Could be more or less, depending on screen size */
+        }
+
+        .modal-header {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            height: 80px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .btn-close  {
+        position: absolute;
+        right: 25px;
+        top: 0;
+        color: #000;
+        font-size: 35px;
+        font-weight: bold;
+        }
+
+        .btn-close:hover,
+        .btn-close:focus {
+        color: red;
+        cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-label {
+            padding-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .mb-3 {
+            display: flex;
+            flex-direction: column; /* Stack items vertically */
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        #csvFile {
+            position: absolute;
+            padding: 10px;
+            cursor: pointer;
+            width: auto;
+            border-radius: 5px;
+            border: 1px solid var(--second-color);
+            opacity: 0;
+            z-index: 1000;
+            height: 50px;
+        }
+
+        .form-label1234 {
+            cursor: pointer; /* Makes the label clickable */
+            display: flex; /* Use flexbox for centering */
+            align-items: center; /* Vertically center content */
+            justify-content: center; /* Horizontally center content */
+            padding: 35px;
+            opacity: 0;
+            border-radius: 5px;
+            border: 2px dashed var(--first-color);
+            color: var(--first-color);
+            width: 100%;
+            height: 50px; /* Control the height of the label */
+            text-align: center; /* Centers text in the label */
+            box-sizing: border-box; /* Ensures padding is included in width */
+        }
+
+        .form-label1234:hover {
+            color: var(--first-hover);
+        }
+
+        .file-details {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #28a745;
+            text-align: center;
+        }
+        #uploadStatus {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            color: #28a745;
+            padding-top: 20px;
+        }
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 1; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgb(0,0,0); /* Fallback color */
+            background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+            padding-top: 60px;
+        }
         .dropzone {
-            border: 2px dashed #007bff;
+            border: 2px dashed var(--first-color);
             border-radius: 5px;
             padding: 30px;
             text-align: center;
-            color: #007bff;
+            color: var(--first-color);
             cursor: pointer;
             margin-top: 10px;
         }
         .dropzone.dragover {
-            background-color: #e9ecef;
+            background-color: var(--second-color);
+        }
+        ul {
+	        list-style: none;
+        }
+        .breadcrumb-holder {
+            left:0;
+            padding: 0 0 15px;
+        }
+        .breadcrumb-holder ul {
+            padding:0px;
+            margin: 0px;
+            display: flex;
+        }
+        .breadcrumb-holder li:last-of-type a {
+            cursor: text;
+        }
+        .breadcrumb-holder li a, .breadcrumb-holder li a:link, .breadcrumb-holder li a:visited {
+            text-decoration: none;
+            display: block;
+         }
+        .basic-breadcrumbs li {
+            margin: 0 8px 0 0;
+        }
+        .basic-breadcrumbs li a, .basic-breadcrumbs li a:link, .basic-breadcrumbs li a:visited {
+            padding: 5px 8px;
+            color: var(--first-color);
+            position: relative;
+        }
+        .basic-breadcrumbs li a:before {
+            content: "";
+            position: absolute;
+            border: 5px solid transparent;
+            border-right: none;
+            border-left: 5px solid var(--first-color);;
+            top: 50%;
+            right: -5px;
+            transform: translate(0, -50%);
+        }
+        .basic-breadcrumbs li:last-of-type a {
+            color: var(--special-clr);
+        }
+        .basic-breadcrumbs li:last-of-type a:before {
+            display: none;
+        }
+        /* Dropdown Container */
+        .custom-dropdown {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        /* Dropdown Button */
+        .dropdown-btn {
+            width: 100%; /* Ensures the button matches the container width */
+            max-width: 100%; /* Prevents button from exceeding parent width */
+            padding: 12px;
+            font-size: 16px;
+            font-family: 'Host Grotesk', sans-serif;
+            text-align: left;
+            border: 1px solid var(--first-color);
+            border-radius: 8px;
+            background-color: var(--second-color);
+            color:var(--first-color);
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+        .dropdown-btn:hover {
+            background-color: var(--first-hover);
+            color:var(--second-color);
+            border-color: var(--first-color);
+            box-shadow: 0 0 8px var(--first-color), 0 0 15px var(--first-hover);
+        }
+        /* Dropdown Options */
+        .dropdown-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 5px;
+            padding: 0;
+            list-style: none;
+            border: 1px solid var(--first-color);
+            border-radius: 8px;
+            background-color: var(--second-color);
+            display: none;
+            z-index: 10;
+            margin-bottom: 25px;
+
+            /* Add scroll behavior */
+            max-height: 200px; /* Adjust height based on your requirement (approx 4 items here) */
+            overflow-y: auto; /* Enables vertical scrolling */
+        }
+
+        .dropdown-options li {
+            color: var(--first-color);
+            padding: 10px;
+            font-size: 16px;
+            font-family: 'Host Grotesk', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dropdown-options li:hover {
+            background-color: var(--first-color);
+            color: var(--second-color);
+        }
+
+        .dropdown-options li:active {
+            background-color: var(--first-hover);
+            color: var(--second-color);
+        }
+
+        /* Optional: Add scrollbar styles for better appearance */
+        .dropdown-options::-webkit-scrollbar {
+            width: 6px; /* Width of the scrollbar */
+        }
+
+        .dropdown-options::-webkit-scrollbar-thumb {
+            background-color: var(--first-color); /* Scrollbar thumb color */
+            border-radius: 8px;
+        }
+
+        .dropdown-options::-webkit-scrollbar-track {
+            background-color: var(--scroll-color); /* Scrollbar track color */
+        }
+
+        .drop-up{
+            display: flex;
+            gap:25px;
+        }
+        .btn ,.upload-button {
+            display: inline-block;
+            font-family: 'Host Grotesk', sans-serif;
+            width: 100%;
+            cursor: pointer;
+            box-sizing: border-box;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--second-color);
+            background-color: var(--first-color);
+            border: none;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover ,.upload-button:hover {
+            background-color: var(--first-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn:active ,.upload-button:active {
+            transform: translateY(0);
+        }
+        /* Add Zoom Animation */
+        .animate {
+        -webkit-animation: animatezoom 0.6s;
+        animation: animatezoom 0.6s
+        }
+        .text-end{
+            display: flex;
+            gap:20px;
+        }
+        .content-box{
+            padding: 20px;
+            background-color: var(--third-part);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-top: 25px;
+        }
+
+        @-webkit-keyframes animatezoom {
+        from {-webkit-transform: scale(0)}
+        to {-webkit-transform: scale(1)}
+        }
+
+        @keyframes animatezoom {
+        from {transform: scale(0)}
+        to {transform: scale(1)}
+        }
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .drop-up{
+                flex-direction: column;
+            }
+            .text-end{
+                flex-direction: column;
+                gap:0px;
+            }
         }
     </style>
-</head>
-<body>
-    <div class="container mt-5">
-        <a href="/">Back</a>
-        <div class="text-end">
-    <button  class="btn btn-success mt-3" onclick="location.href='/upload-csv/'" >Upload Specialization</button>
-    <button onclick="location.href='/upload-attendance/'" class="btn btn-success mt-3">Update Attendance</button>
-</div>
 
+
+{% endblock %}
+  {% block yearSelect %}
+
+{% endblock %}
+{% block body %}
+  <div class="container">
+        <div class="breadcrumb-holder">
+            <ul class="basic-breadcrumbs">
+              <li><a href="/">Home</a></li>
+              <li><a href="/students">Students</a></li>
+              <li><a href="/students/upload">Upload</a></li>
+            </ul>
+          </div>
+          <hr>
+          <div class="text-end">
+            <button class="btn" onclick="location.href='/upload-csv/'">Upload Specialization</button>
+            <button class="btn" onclick="location.href='/upload-attendance/'">Update Attendance</button>
+        </div>
+        <div class="content-box">
         <h2 class="text-center">Upload Data</h2>
         <hr>
         <!-- Dropdown for selecting upload type -->
-        <div class="mb-3">
-            <label for="uploadType" class="form-label">Select Upload Type:</label>
-            <select id="uploadType" class="form-select">
-                <option value="" selected disabled>Select an option</option>
-                <option value="student_data">Student Data</option>
-                <option value="sil_points">SIL Points</option>
-                <option value="semester_1">Semester 1</option>
-                <option value="semester_2">Semester 2</option>
-                <option value="semester_3">Semester 3</option>
-                <option value="semester_4">Semester 4</option>
-                <option value="semester_5">Semester 5</option>
-                <option value="semester_6">Semester 6</option>
-                <option value="semester_7">Semester 7</option>
-                <option value="semester_8">Semester 8</option>
-            </select>
+        <div class="form-label">
+            <label for="uploadType">Select Upload Type:</label>
+        </div>
+        <div class="drop-up">
+            <div class="custom-dropdown">
+                <div class="dropdown-btn" role="button">Select type of data to be inserted</div>
+                <ul name="upload_type" id="uploadType" class="dropdown-options">
+                    <li onclick="selectOption1(this)" value="student_data">Student Data</li>
+                    <li onclick="selectOption1(this)" value="sil_points">SIL Points</li>
+                    <li onclick="selectOption1(this)" value="semester_1">Semester 1</li>
+                    <li onclick="selectOption1(this)" value="semester_2">Semester 2</li>
+                    <li onclick="selectOption1(this)" value="semester_3">Semester 3</li>
+                    <li onclick="selectOption1(this)" value="semester_4">Semester 4</li>
+                    <li onclick="selectOption1(this)" value="semester_5">Semester 5</li>
+                    <li onclick="selectOption1(this)" value="semester_6">Semester 6</li>
+                    <li onclick="selectOption1(this)" value="semester_7">Semester 7</li>
+                    <li onclick="selectOption1(this)" value="semester_8">Semester 8</li>
+                </ul>
+            </div>
+            <input type="hidden" id="uploadType" name="upload_type" required/>
+
         </div>
         <!-- Button to trigger file upload popup -->
-        <button id="uploadButton" class="btn btn-primary" disabled>Upload CSV</button>
+        <div class="text-end">
+            <button onclick="document.getElementById('uploadModal').style.display='block'" class="upload-button" id="uploadButton" disabled>Upload CSV</button>
+            <button onclick="location.href='/download-template/' "class="upload-button">Download templates</button>
+        </div>
+
+    </div>
         <!-- Modal for file upload -->
         <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
+                <div class="modal-content animate">
                     <div class="modal-header">
                         <h5 class="modal-title" id="uploadModalLabel">Upload CSV File</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <span onclick="document.getElementById('uploadModal').style.display='none'" class="btn-close" title="Close Modal">&times;</span>
                     </div>
                     <div class="modal-body">
                         <form id="uploadForm" method="post" enctype="multipart/form-data" action="{% url 'students:upload' %}">
                             {% csrf_token %}
                             <input type="hidden" name="upload_type" id="uploadTypeInput">
                             <div class="mb-3">
-                                <label for="csvFile" class="form-label">Choose CSV File</label>
+                                <label class="btn" for="csvFile">Choose CSV File</label>
                                 <input type="file" name="csv_file" id="csvFile" class="form-control" required>
+                                <div id="fileDetails" class="file-details"></div>
                             </div>
                             <div class="dropzone" id="dropzone">
                                 Drag and drop your CSV file here, or click to select
@@ -79,6 +460,62 @@
         </div>
     </div>
     <script>
+        document.getElementById("csvFile").addEventListener("change", function (event) {
+        const file = event.target.files[0]; // Get the selected file
+        const fileDetailsDiv = document.getElementById("fileDetails");
+
+        if (file) {
+            // Display file details
+                const details = `
+                    <p><strong>File Name:</strong> ${file.name}</p>
+                    <p><strong>File Size:</strong> ${(file.size / 1024).toFixed(2)} KB</p>
+                    <p><strong>File Type:</strong> ${file.type || "Unknown"}</p>
+                `;
+                fileDetailsDiv.innerHTML = details;
+            } else {
+                fileDetailsDiv.innerHTML = "<div style='color:red;'><p>No file selected</p></div>";
+            }
+        });
+
+        var modal = document.getElementById('uploadModal');
+
+        // When the user clicks anywhere outside of the modal, close it
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+        const dropdown = document.querySelector('.dropdown-options');
+
+        // Check number of items in the dropdown
+        if (dropdown.children.length > 4) {
+            dropdown.style.maxHeight = '200px'; // Approx height for 4 items
+            dropdown.style.overflowY = 'auto'; // Enable scrolling
+        }
+
+        const dropdownBtn1 = document.querySelector('.dropdown-btn');
+        const dropdownOptions1 = document.querySelector('.dropdown-options');
+
+        dropdownBtn1.addEventListener('click', () => {
+            dropdownOptions1.style.display =
+                dropdownOptions1.style.display === 'block' ? 'none' : 'block';
+        });
+
+        function selectOption1(option) {
+            const selectedValue = option.getAttribute('value'); // Get data-value
+            dropdownBtn1.textContent = option.textContent; // Set button text
+            dropdownOptions1.style.display = 'none'; // Hide dropdown
+            document.getElementById('uploadType').value = selectedValue; // Update hidden input
+            console.log('Selected value:', selectedValue); // Debugging
+            console.log('Hidden input value:', document.getElementById('uploadType').value); // Debugging
+            $('#uploadButton').prop('disabled', false); // Enable button
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!dropdownBtn1.contains(event.target) && !dropdownOptions1.contains(event.target)) {
+                dropdownOptions1.style.display = 'none';
+            }
+        });
         $(document).ready(function() {
             // Enable the upload button when an option is selected
             $('#uploadType').on('change', function() {
@@ -138,7 +575,7 @@
                         if (response.success) {
                             // Close the modal, clear the form fields, and reset the dropzone text
                             setTimeout(function() {
-                                $('#uploadModal').modal('hide');
+                                document.getElementById('uploadModal').style.display = 'none';  // Hide the modal
                                 $('#uploadForm')[0].reset();
                                 dropzone.text('Drag and drop your CSV file here, or click to select');
                                 $('#uploadType').val('');
@@ -149,7 +586,7 @@
                     },
                     error: function(xhr, status, error) {
                         // Display a generic error message if the AJAX request fails
-                        $('#uploadStatus').html('<div class="alert alert-danger">An error occurred while uploading the file. Please try again.</div>');
+                        $('#uploadStatus').html('<div style="color:red;" class="alert alert-danger">An error occurred while uploading the file. Please try again.</div>');
                         $('#uploadStatus').show();
                     }
                 });
@@ -164,5 +601,14 @@
             });
         });
     </script>
-</body>
-</html>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+

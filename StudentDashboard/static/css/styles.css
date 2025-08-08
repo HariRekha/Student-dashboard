@@ -1,79 +1,59 @@
-/* General Styles */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
-}
-body {
-    background-color: #f5f5f5;
-    color: #333;
-}
-/* Navbar styling */
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 20px;
-    background-color: #333;
-    color: white;
-}
-
-.navbar-controls {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.navbar-controls select,
-.navbar-controls button {
-    padding: 8px 12px;
-    border: none;
-    border-radius: 5px;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.navbar-controls select {
-    background-color: #f0f0f0;
-    color: #333;
-}
-
-.navbar-controls button {
-    background-color: #36A2EB;
-    color: white;
-}
-
-.navbar-controls button:hover {
-    background-color: #2b8cc5;
-}
-
-/* Dynamic Year Heading */
-h1 {
-    text-align: center;
-    margin: 20px 0;
-    font-size: 2.5rem;
-    color: #333;
-}
-
-.logo .logoWebsico {
-    height: 40px;
-    width: 70px;
-}
-.logo .logoKL {
-    height: 50px;
-    width: 160px;
-}
-.search-bar input {
-    width: 200px;
-    padding: 8px 12px;
-    border-radius: 20px;
-    border: none;
-    outline: none;
-    font-size: 1rem;
-}
 
 /* Charts Section */
+.find-a {
+    position: absolute; /* Allows positioning relative to the nearest positioned ancestor */
+    top: 0; /* Aligns to the top of the container */
+    right: 0; /* Aligns to the right of the container */
+    margin: 10px 40px; /* Optional: Adds some spacing from the top-right corner */
+}
+.find-main{
+    position: relative;
+}
+
+.find-a a {
+  font-size: 25px;
+  color: var(--first-color);
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  position: relative;
+  border: 2px soild var(--first-hover);
+  border-radius: 25px;
+  background: none;
+  text-decoration-line: none;
+  text-transform: uppercase;
+  transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition-duration: 400ms;
+  transition-property: color;
+}
+
+.find-a a:focus,
+.find-a a:hover {
+    text-decoration-line: none;
+  color: var(--first-hover);
+}
+
+.find-a a:focus:after,
+.find-a a:hover:after {
+  width: 100%;
+  left: 0%;
+}
+
+.find-a a:after {
+  content: "";
+  pointer-events: none;
+  bottom: -2px;
+  left: 50%;
+  text-decoration: none;
+  position: absolute;
+  width: 0%;
+  height: 2px;
+  background-color: var(--first-hover);
+  transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition-duration: 400ms;
+  transition-property: width, left;
+}
+
 .charts-section {
     display: flex;
     justify-content: space-around;
@@ -155,11 +135,3 @@ a:hover {
     }
 }
 
-footer {
-    background-color: #333;
-    color: white;
-    text-align: center;
-    padding: 10px 0;
-    position: relative;
-    bottom: 0;
-}

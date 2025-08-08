@@ -18,6 +18,8 @@ def color_by_category(category):
         'VAC': '#FF6347',  # Tomato
         'AUC': '#800000',  # Maroon
         'SIL': '#FF00FF',  # Magenta
+        'SDP': '#0000FF',  # Blue
     }
     # Return the color for the given category, or a default color if not found
     return color_map.get(category.upper(), '#FFFFFF')  # Default to white
+

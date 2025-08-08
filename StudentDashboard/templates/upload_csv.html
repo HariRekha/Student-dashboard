@@ -1,60 +1,443 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Specializations</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+{% extends "base.html" %}
+
+
+ {% load static %}
+ {% block styles %}
+ <title>Upload Specializations</title>
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-</head>
-<body>
+    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+
+ <style>
+    :root{
+
+--first-color:  #16423C;
+--first-special:  #0F3D3E;
+--first-hover: #0F3D3E;
+--special-clr:#f4b805;
+--second-color: #F5F7F8;
+--second-hover: #000000;
+--third-part:#dfdfdf;
+--scroll-color: #f6fcff;
+--background-clr: #F1F1F1;
+}
+
+  body {
+            margin: 0; /* Remove default margin */
+            padding: 0; /* Remove default padding */
+            font-family: 'Host Grotesk', sans-serif;
+            font-size: 16px; /* Base font size */
+            color: var(--first-color); /* Neutral text color */
+            background-color: var(--second-color); /* Light background color */
+            box-sizing: border-box; /* Include padding and border in element width/height */
+        }
+        .container {
+            min-height:100vh ;
+            width: 80%;
+            margin: 0 auto;
+            padding: 30px 0;
+        }
+        ul {
+	        list-style: none;
+        }
+        .breadcrumb-holder {
+            padding: 0 0 15px;
+            overflow-x: auto; /* Enables horizontal scrolling */
+            white-space: nowrap; /* Prevents wrapping of content */
+            -ms-overflow-style: none; /* Hides scrollbars in Internet Explorer */
+            scrollbar-width: none; /* Hides scrollbars in Firefox */
+        }
+
+        .breadcrumb-holder::-webkit-scrollbar {
+            display: none; /* Hides scrollbars in WebKit-based browsers like Chrome and Safari */
+        }
+
+        .breadcrumb-holder ul {
+            display: flex;
+            margin: 0;
+            padding: 0;
+            box-sizing: inherit;
+        }
+        .breadcrumb-holder li:last-of-type a {
+            cursor: text;
+        }
+        .breadcrumb-holder li a, .breadcrumb-holder li a:link, .breadcrumb-holder li a:visited {
+            text-decoration: none;
+            display: block;
+         }
+        .basic-breadcrumbs li {
+            margin: 0 8px 0 0;
+        }
+        .basic-breadcrumbs li a, .basic-breadcrumbs li a:link, .basic-breadcrumbs li a:visited {
+            padding: 5px 8px;
+            color: var(--first-color);
+            position: relative;
+        }
+        .basic-breadcrumbs li a:before {
+            content: "";
+            position: absolute;
+            border: 5px solid transparent;
+            border-right: none;
+            border-left: 5px solid var(--first-color);
+            top: 50%;
+            right: -5px;
+            transform: translate(0, -50%);
+        }
+        .basic-breadcrumbs li:last-of-type a {
+            color: var(--special-clr);
+        }
+        .basic-breadcrumbs li:last-of-type a:before {
+            display: none;
+        }
+        .custom-dropdown {
+            position: relative;
+            width: 100%; /* Full width of parent container */
+            box-sizing: border-box; /* Ensures padding is included in width */
+        }
+        /* Dropdown Button */
+        .custom-dropdown .dropdown-btn {
+            width: 100%; /* Ensures the button matches the container width */
+            max-width: 100%; /* Prevents button from exceeding parent width */
+            padding: 12px;
+            font-size: 16px;
+            font-family: 'Host Grotesk', sans-serif;
+            text-align: left;
+            border: 1px solid var(--first-color);
+            border-radius: 8px;
+            background-color: var(--second-color);
+            color: var(--first-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        .custom-dropdown .dropdown-btn:hover {
+            background-color: var(--first-hover);
+            color:var(--second-color);
+            border-color: var(--first-color);
+            box-shadow: 0 0 8px var(--first-color), 0 0 15px var(--first-hover);
+        }
+        /* Dropdown Options */
+        .dropdown-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 5px;
+            padding: 0;
+            list-style: none;
+            border: 1px solid var(--first-color);
+            border-radius: 8px;
+            background-color: var(--second-color);
+            display: none;
+            z-index: 10;
+            margin-bottom: 25px;
+
+            /* Add scroll behavior */
+            max-height: 200px; /* Adjust height based on your requirement (approx 4 items here) */
+            overflow-y: auto; /* Enables vertical scrolling */
+        }
+
+        .dropdown-options li {
+            color: var(--first-color);
+            padding: 10px;
+            font-size: 16px;
+            font-family: 'Host Grotesk', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dropdown-options li:hover {
+            background-color: var(--first-color);
+            color: var(--second-color);
+        }
+
+        .dropdown-options li:active {
+            background-color: var(--first-hover);
+            color: var(--second-color);
+        }
+
+        /* Optional: Add scrollbar styles for better appearance */
+        .dropdown-options::-webkit-scrollbar {
+            width: 6px; /* Width of the scrollbar */
+        }
+
+        .dropdown-options::-webkit-scrollbar-thumb {
+            background-color: var(--first-color); /* Scrollbar thumb color */
+            border-radius: 8px;
+        }
+
+        .dropdown-options::-webkit-scrollbar-track {
+            background-color: var(--scroll-color); /* Scrollbar track color */
+        }
+
+        .drop-up{
+            display: flex;
+            gap:25px;
+        }
+        .upload-csv-sign {
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-top: 25px;
+            background-color: var(--third-part); /* Light background */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+            font-family: 'Host Grotesk', sans-serif;
+        }
+
+        .upload-csv-sign h1 {
+            text-align: center;
+            font-size: 24px;
+            color: var(--first-color); /* Neutral color */
+            margin-bottom: 20px;
+        }
+
+        .upload-csv-sign .form-label {
+            font-weight: bold;
+            color: var(--first-color); /* Softer text for labels */
+            margin-top: 10px;
+            margin-bottom: 8px;
+            display: block; /* Ensure it’s aligned */
+        }
+
+        .upload-csv-sign .form-select,
+        .upload-csv-sign .form-control {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid var(--second-color);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1); /* Inner shadow for depth */
+            transition: all 0.3s ease;
+        }
+
+        .upload-csv-sign .form-select:focus,
+        .upload-csv-sign .form-control:focus {
+            outline: none;
+            border-color: var(--first-color); /* Blue focus border */
+            box-shadow: 0 0 6px var(--first-hover); /* Glow effect */
+        }
+
+        hr {
+            border: 1px solid var(--first-hover);
+            margin-bottom: 15px;
+        }
+        .upload-csv-sign .mt-3 {
+            margin-top: 20px;
+        }
+        .btn ,.upload-button {
+            display: inline-block;
+            font-family: 'Host Grotesk', sans-serif;
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--second-color);
+            background-color: var(--first-color);
+            border: none;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover ,.upload-button:hover {
+            background-color: var(--first-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn:active ,.upload-button:active {
+            transform: translateY(0);
+        }
+        #csv_File {
+            position: absolute;
+            padding: 10px;
+            width:25px;
+            border-radius: 5px;
+            border: 1px solid var(--second-color);
+            opacity: 0; /* Hides the default file input button */
+            margin-top: -75px; /* Keeps the input functional but off the visual layer */
+            z-index: 1000; /* Removes it from the visual layer */
+            height: 50px; /* Ensures the input is still clickable */
+        }
+
+        .form-label1234 {
+            cursor: pointer; /* Makes the label clickable */
+            display: flex; /* Use flexbox for centering */
+            align-items: center; /* Vertically center content */
+            justify-content: center; /* Horizontally center content */
+            padding: 35px;
+            border-radius: 5px;
+            border: 2px dashed var(--first-color);
+            color: var(--first-color);
+            width: 100%;
+            height: 50px; /* Control the height of the label */
+            text-align: center; /* Centers text in the label */
+            box-sizing: border-box; /* Ensures padding is included in width */
+        }
+
+        .form-label1234:hover {
+            color: var(--first-hover);
+        }
+
+        .file-details {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #28a745;
+            text-align: center;
+        }
+        #responseMessage{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color:red;
+        }
+        .imp-msg{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+    </style>
+
+
+
+{% endblock %}
+  {% block yearSelect %}
+
+{% endblock %}
+{% block body %}
 <div class="container mt-5">
-    <a> <a href="/students/upload/">Back</a> <a href="/">Home</a><a style="color:red;"> Reload for every submition</a> </a> <h1 class="text-center">Upload Specializations</h1>
-    <form id="uploadForm" enctype="multipart/form-data">
-        <div class="mb-3">
-            <label for="year" class="form-label">Select Year</label>
-            <select class="form-select" id="year" name="year" required>
-                <option value="">Select Year</option>
-                {% for choice in YEAR_CHOICES %}
-                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
-                {% endfor %}
-            </select>
+    <div class="breadcrumb-holder">
+
+        <ul class="basic-breadcrumbs">
+          <li><a href="/">Home</a></li>
+          <li><a href="/students">Students</a></li>
+          <li><a href="/students/upload">Upload</a></li>
+          <li><a href="/upload-csv">Upload Specializations</a></li>
+        </ul>
+      </div>
+      <hr>
+      <div class="imp-msg">
+      <a style="color:red;"> Reload for every submission</a>
+    </div>
+      <div class="upload-csv-sign">
+     <h1 class="text-center">Upload Specializations</h1>
+     <form id="uploadForm" enctype="multipart/form-data">
+        <label for="year" class="form-label">Select Year</label>
+        <div class="drop-up">
+            <div class="custom-dropdown">
+                 <div class="dropdown-btn" role="button">Select Year</div>
+                <ul id="uploadType" class="dropdown-options">
+                    {% for choice in YEAR_CHOICES %}
+                        <li onclick="selectOption1(this)" data-value="{{ choice.0 }}">{{ choice.1 }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
+        <!-- Hidden input to store selected year -->
+        <input type="hidden" name="year" id="selectedYear" required>
+
+        <label for="year" class="form-label">Choose CSV File</label>
         <div class="mb-3">
-            <label for="csv_file" class="form-label">Upload CSV</label>
-            <input class="form-control" type="file" id="csv_file" name="csv_file" required>
+            <label for="csv_File" class="form-label1234">Choose CSV File</label>
+            <input type="file" name="csv_file" id="csv_File" class="form-control" required>
+            <div id="fileDetails" class="file-details"></div>
         </div>
+
         <button type="submit" class="btn btn-primary">Upload</button>
     </form>
     <div id="responseMessage" class="mt-3"></div>
+
+</div>
 </div>
 
 <script>
-    $('#uploadForm').on('submit', function(e) {
-        e.preventDefault();
+    const dropdown = document.querySelector('.dropdown-options');
+    // Check number of items in the dropdown
+    if (dropdown.children.length > 4) {
+        dropdown.style.maxHeight = '200px'; // Approx height for 4 items
+        dropdown.style.overflowY = 'auto'; // Enable scrolling
+    }
+    const dropdownBtn1 = document.querySelectorAll('.dropdown-btn')[0];
+    const dropdownOptions1 = document.querySelectorAll('.dropdown-options')[0];
 
-        var formData = new FormData(this);
-        $.ajax({
-            url: '{% url "students:upload_csv" %}',
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function(response) {
-                $('#responseMessage').html(
-                    '<div class="alert alert-success">' + response.success + '</div>'
-                );
-            },
-            error: function(xhr) {
-                var error = xhr.responseJSON;
-                $('#responseMessage').html(
-                    '<div class="alert alert-danger">' + (error.error || 'Something went wrong.') + '</div>'
-                );
+    dropdownBtn1.addEventListener('click', () => {
+        dropdownOptions1.style.display =
+            dropdownOptions1.style.display === 'block' ? 'none' : 'block';
+    });
+        document.addEventListener('click', (event) => {
+            if (!dropdownBtn1.contains(event.target) && !dropdownOptions1.contains(event.target)) {
+                dropdownOptions1.style.display = 'none';
             }
         });
-    });
+
+        document.getElementById("csv_File").addEventListener("change", function (event) {
+        const file = event.target.files[0]; // Get the selected file
+        const fileDetailsDiv = document.getElementById("fileDetails");
+
+        if (file) {
+            // Display file details
+                const details = `
+                    <p><strong>File Name:</strong> ${file.name}</p>
+                    <p><strong>File Size:</strong> ${(file.size / 1024).toFixed(2)} KB</p>
+                    <p><strong>File Type:</strong> ${file.type || "Unknown"}</p>
+                `;
+                fileDetailsDiv.innerHTML = details;
+            } else {
+                fileDetailsDiv.innerHTML = "<p>No file selected</p>";
+            }
+        });
+
+        function selectOption1(option) {
+            // Set the selected year in the hidden input field
+            var selectedValue = option.getAttribute('data-value');
+            document.getElementById('selectedYear').value = selectedValue;
+
+            // Update the dropdown button text to reflect the selected year
+            document.querySelector('.dropdown-btn').textContent = option.textContent;
+            dropdownBtn1.textContent = option.textContent;
+                    dropdownOptions1.style.display = 'none';
+        }
+
+        $('#uploadForm').on('submit', function (e) {
+            e.preventDefault();
+
+            // Check if a year is selected
+            if (!$('#selectedYear').val()) {
+                $('#responseMessage').html(
+                    '<div class="alert alert-danger">Year must be selected.</div>'
+                );
+                return;
+            }
+
+            var formData = new FormData(this);
+            $.ajax({
+                url: '{% url "students:upload_csv" %}',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    $('#responseMessage').html(
+                        '<div class="alert alert-success" style="color: #28a745;">' + response.success + '</div>'
+                    );
+                },
+                error: function (xhr) {
+                    var error = xhr.responseJSON;
+                    $('#responseMessage').html(
+                        '<div class="alert alert-danger">' + (error.error || 'Something went wrong.') + '</div>'
+                    );
+                }
+            });
+        });
+
 </script>
-</body>
-</html>
+{% endblock %}
+
+
+
+
+
 

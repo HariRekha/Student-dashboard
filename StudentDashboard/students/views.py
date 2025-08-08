@@ -1,7 +1,7 @@
 # students/views.py
 from collections import Counter
 from django.contrib.contenttypes.models import ContentType
-from django.shortcuts import render, get_object_or_404, HttpResponse
+from django.shortcuts import render, get_object_or_404, HttpResponse, Http404
 from django.http import JsonResponse
 from .forms import CSVUploadForm
 import pandas as pd
@@ -10,6 +10,10 @@ from django.utils.timezone import now
 from django.views.decorators.csrf import csrf_exempt
 import io
 import csv
+from django.conf import settings
+import os
+from django.db.models import Count
+from django.db.models import Q
 
 
 @csrf_exempt
@@ -252,42 +256,38 @@ def student_dashboard(request, student_id):
 
 def dashboard(request):
     # Get the selected year from the dropdown (default to Y23)
-    selected_year = request.GET.get('year', 'Y23').lower()
-
+    selected_year = request.GET.get('year', 'Y23').upper()
+    selected_years = selected_year.lower()
     # Filter students based on the selected year
-    year_prefix = f"{selected_year[-2:]}"
+    year_prefix = f"{selected_year[-2:]}"  # Extract last two digits
     students = Student.objects.filter(student_id__startswith=year_prefix)
 
     # Data for the charts
     regulations = students.values_list('regulation', flat=True)
-
-    # Use Counter to count the occurrences of each regulation
     regulation_counts = dict(Counter(regulations))
 
-    # Count CRT and Non-CRT students
     crt_status_counts = {
         "CRT": students.filter(crt_status="Yes").count(),
         "Non-CRT": students.filter(crt_status="No").count(),
     }
 
-    # Count Hostler and Day Scholar students
     hostler_counts = {
         "Hostler": students.filter(Hostler="Yes").count(),
         "Day Scholar": students.filter(Hostler="No").count(),
     }
 
     # Filter specializations for the selected year
-    specializations = Specialization.objects.filter(year=selected_year)
+    specializations = Specialization.objects.filter(year=selected_years)
 
     # Count students in each specialization
-    specialization_counts = []
-    for specialization in specializations:
-        count = students.filter(Specialization=specialization.specialization).count()
-        specialization_counts.append({
-            'specialization': specialization.specialization,
-            'count': count,
-            'year': specialization.year,
-        })
+    specialization_counts = [
+        {
+            'specialization': spec.specialization,
+            'count': students.filter(Specialization=spec.specialization).count(),
+            'year': spec.year,
+        }
+        for spec in specializations
+    ]
 
     context = {
         'students': students,
@@ -298,6 +298,7 @@ def dashboard(request):
         'specialization_counts': specialization_counts,
     }
     return render(request, 'student_list.html', context)
+
 
 # def edit_student(request, student_id):
 #     student = get_object_or_404(Student, student_id=student_id)
@@ -515,6 +516,7 @@ def download_specialization_csv(request, specialization, year):
 
 
 from openpyxl import Workbook
+from openpyxl.styles import PatternFill
 
 def download_template(request):
     if request.method == 'POST':
@@ -523,7 +525,7 @@ def download_template(request):
         uploaded_file = request.FILES.get('course_csv')
 
         if not year or not semester:
-            return JsonResponse({'success': False, 'message': 'Year and semester are required.'})
+            return JsonResponse({'success': False, 'message': 'Year and semester are required.'})   
 
         if not uploaded_file:
             return JsonResponse({'success': False, 'message': 'Course CSV file is required.'})
@@ -541,6 +543,17 @@ def download_template(request):
             workbook = Workbook()
             sheet = workbook.active
             sheet.title = f"Semester_{semester}_Template"
+
+            # Define colors for each column type
+            column_colors = {
+                'Sem': 'FFB6C1',
+                'Credits': 'ADD8E6',
+                'Grade': '90EE90',
+                'Mode': 'FFFFE0',
+                'Category': 'DDA0DD',
+                'Attendance': 'FFA07A',
+                'Backlog': '778899'
+            }
 
             # Add dynamic headers
             headers = ['University ID', f'SGPA.{semester}', f'CGPA.{semester}']
@@ -561,6 +574,17 @@ def download_template(request):
 
             sheet.append(headers)
 
+            # Apply colors to headers
+            sem_column_i = []
+            for col_index, header in enumerate(headers, start=1):
+                for key, color in column_colors.items():
+                    if key in header:
+                        cell = sheet.cell(row=1, column=col_index)
+                        cell.fill = PatternFill(start_color=color, end_color=color, fill_type="solid")
+                        if '-Sem.' in header:
+                            sem_column_i.append(col_index)
+                        break
+
             # Pre-populate IDs based on the selected year
             student_ids = Student.objects.filter(student_id__startswith=year).values_list('student_id', flat=True)
             for student_id in student_ids:
@@ -572,7 +596,15 @@ def download_template(request):
                         row_data.append('')  # Fill empty for other columns
                 sheet.append(row_data)
 
-            # Create response
+                # Apply colors to the entire 'Sem' column
+            for  sem_column_index in sem_column_i :
+                sem_color = column_colors['Sem']
+                for row in sheet.iter_rows(min_row=1, max_row=sheet.max_row, min_col=sem_column_index,
+                                           max_col=sem_column_index):
+                        for cell in row:
+                            cell.fill = PatternFill(start_color=sem_color, end_color=sem_color, fill_type="solid")
+
+        # Create response
             response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             response['Content-Disposition'] = f'attachment; filename=Semester_{semester}_Template.xlsx'
             workbook.save(response)
@@ -583,4 +615,148 @@ def download_template(request):
 
     # Render the page with form
     return render(request, 'download_template.html', {'semesters': range(1, 9)})
+
+
+
+def download_csv_templates(request, file_number):
+    # Define the file mapping based on integer input
+    file_mapping = {
+        5: 'Semister_cources.csv',
+        1: 'students_data.csv',
+        2: 'sil.csv',
+        3: 'Specialization.csv',
+        4: 'upload_attendence.csv',
+    }
+
+    # Get the file name based on the input integer
+    file_name = file_mapping.get(file_number)
+
+    if not file_name:
+        raise Http404("Invalid file number")
+
+
+    file_path = os.path.join(settings.STATICFILES_DIRS[0], 'csv_Templates', file_name)
+
+    if not os.path.exists(file_path):
+        raise Http404("File not found")
+
+    # Read and serve the file
+    with open(file_path, 'rb') as file:
+        response = HttpResponse(file, content_type='text/csv')
+        response['Content-Disposition'] = f'attachment; filename="{file_name}"'
+        return response
+
+def unique_courses_view(request, batch):
+    # Extract the numeric part from the prefix (e.g., "y22" -> "22")
+    numeric_id = batch[1:]  # Get everything except the first character
+
+    # Filter students by the numeric ID prefix
+    students = Student.objects.filter(student_id__contains=numeric_id)
+
+    # Get the content types for all Semester models
+    semester_content_types = ContentType.objects.filter(
+        model__in=[
+            "semester1", "semester2", "semester3", "semester4",
+            "semester5", "semester6", "semester7", "semester8"
+        ]
+    )
+
+    # Prepare a list to collect courses and student count
+    course_counts = {}
+
+    # Iterate over semester content types
+    for content_type in semester_content_types:
+        semester_model = content_type.model_class()
+
+        # Filter semesters related to the students
+        semesters = semester_model.objects.filter(student__in=students)
+
+        # Get courses related to these semesters
+        courses = Course.objects.filter(
+            semester_content_type=content_type,
+            semester_object_id__in=semesters.values_list('id', flat=True)
+        )
+
+        # Count unique students per course
+        for course in courses:
+            if course.code not in course_counts:
+                course_counts[course.code] = {
+                    'course_name': course.course_name,
+                    'student_count': 0
+                }
+
+            # Count students for this specific course
+            enrolled_students = semesters.filter(
+                id=course.semester_object_id
+            ).values_list('student_id', flat=True).distinct()
+
+            course_counts[course.code]['student_count'] += len(enrolled_students)
+
+    # Prepare the data to be passed to the template
+    courses_data = [
+        {
+            'code': code,
+            'course_name': data['course_name'],
+            'student_count': data['student_count']
+
+        }
+        for code, data in course_counts.items()
+    ]
+
+    # Render the data in the template
+    return render(request, 'unique_courses.html', {'courses': courses_data, 'year': batch})
+
+
+from django.shortcuts import render
+from django.db.models import Q
+from .models import Student, Course, Semester1, Semester2, Semester3, Semester4, Semester5, Semester6, Semester7, Semester8
+from django.contrib.contenttypes.models import ContentType
+
+
+def students_in_course_view(request, course_code, batch):
+    # Extract the numeric part from the batch (e.g., "y22" -> "22")
+    numeric_id = batch[1:]
+
+    # Get the course object based on the course_code
+    course = Course.objects.filter(code=course_code).first()
+
+    if not course:
+        # Return an error message if the course is not found
+        return render(request, 'error.html', {'message': 'Course not found'})
+
+    # Filter students by the batch number (numeric part of student_id)
+    students = Student.objects.filter(student_id__contains=numeric_id)
+
+    # Initialize an empty list to store student data
+    enrolled_students = []
+
+    # List of semester models
+    semester_models = [Semester1, Semester2, Semester3, Semester4, Semester5, Semester6, Semester7, Semester8]
+
+    # Iterate over each semester model and check if students are enrolled in the course
+    for semester_number, semester_model in enumerate(semester_models, start=1):
+        # Get the ContentType for the semester model
+        semester_content_type = ContentType.objects.get_for_model(semester_model)
+
+        # Filter courses related to this semester model and course code
+        semester_courses = Course.objects.filter(
+            semester_content_type=semester_content_type,
+            code=course_code  # Only include the course with the matching code
+        )
+
+        # Check for each student if they are enrolled in the course in this semester
+        for semester_instance in semester_model.objects.filter(student__in=students):
+            # Add students enrolled in this course
+            for semester_course in semester_courses:
+                if semester_course.semester == semester_instance:
+                    enrolled_students.append({
+                        'student': semester_instance.student,
+                        'course': semester_course,
+                        'grade': semester_course.grade,
+                        'backlog': semester_course.backlog,
+                        'semester': semester_number  # Add semester number to the data
+                    })
+
+    # Render the student data in the template
+    return render(request, 'students_in_course.html', {'students': enrolled_students, 'course': course, 'year': batch})
 

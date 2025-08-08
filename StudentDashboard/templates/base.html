@@ -1,0 +1,205 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Edu+AU+VIC+WA+NT+Pre:wght@400..700&family=Faculty+Glyphic&family=Host+Grotesk:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+    :root{
+
+    --first-color:  #16423C;
+    --first-special:  #0F3D3E;
+    --first-hover: #0F3D3E;
+    --special-clr:#f4b805;
+    --second-color: #F5F7F8;
+    --second-hover: #000000;
+    --third-part:#ebe9d3;
+    --scroll-color: #f6fcff;
+    --background-clr: #F1F1F1;
+}
+/* General Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+body {
+    background-color: #f5f5f5;
+    color: #333;
+    height: 100%;
+}
+
+.finding-nemo{
+    min-height: 100vh;
+    overflow-x: hidden; /* Prevent horizontal scroll while allowing sticky */
+
+}
+/* Dynamic Year Heading */
+h1 {
+    text-align: center;
+    margin: 20px 0;
+    font-size: 2.5rem;
+    color: #333;
+}
+.logo{
+    display: flex;
+    gap:10px;
+}
+
+.logo .logoWebsico {
+    margin-top: 5px;
+    padding: 0px 15px;
+    height: 40px;
+    width: 100%;
+}
+.logo .kl-logo{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border-radius: 25px;
+}
+.logo .logoKL {
+    height: 50px;
+    width: 100%;
+}
+.search-bar input {
+    width: 200px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+}
+
+    /* Navbar styling */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #333;
+    color: white;
+}
+
+.navbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.navbar-controls select,
+.navbar-controls button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.navbar-controls select {
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+.navbar-controls button {
+    background-color: #36A2EB;
+    color: white;
+}
+
+.navbar-controls button:hover {
+    background-color: #2b8cc5;
+}
+
+    footer {
+    background-color: #0F3D3E;
+    color: white;
+    text-align: center;
+    padding: 10px 0;
+    position: relative;
+    bottom: 0;
+}
+
+    footer a {
+    color: white;
+}
+</style>
+    {% block styles %}
+
+{% endblock %}
+
+</head>
+<body>
+    
+    <header class="navbar">
+        <div class="logo">
+            <div class="kl-logo">
+            <a href="/">
+            <img src="{% static 'images/KL_AI_DS-removebg.png' %}" alt="" class="logoKL">
+            </a>
+        </div>
+        <div class="kl-logo">
+            <a href="https://klef.websico.in">
+                <img src="{% static 'images/websico.png' %}" alt="" class="logoWebsico">
+            </a>
+        </div>
+        </div>
+        <div class="navbar-controls">
+        {% block yearSelect %}
+
+{% endblock %}
+
+
+
+
+            <button onclick="window.location.href='/students/upload';">Upload Files</button>
+
+        </div>
+        <div class="search-bar">
+    <input type="text" id="studentSearch" placeholder="Search..." />
+</div>
+    </header>
+
+    <div class="finding-nemo">
+
+{% block body %}
+
+{% endblock %}
+</div>
+    <footer>
+        <p>&copy; 2024 <a href="https://klef.websico.in">Websico.</a> All rights reserved.</p>
+    </footer>
+
+
+<script>
+    // Your existing functions, like filterTable()...
+
+    // Separate function for handling the 10-digit number and redirect
+    function redirectToStudentDashboard(event) {
+        if (event.key === "Enter") {
+            let searchInput = document.getElementById("studentSearch").value.trim();
+            let regex = /^\d{10}$/; // Match exactly 10 digits
+
+            if (regex.test(searchInput)) {
+                // Replace 'student_dashboard' with your actual URL resolver
+                let url = `/dashboard/${searchInput}/`;
+                window.location.href = url;
+            }
+        }
+    }
+
+    // Attach event listener for "Enter" key press on the search input
+    document.getElementById("studentSearch").addEventListener("keydown", redirectToStudentDashboard);
+</script>
+</body>
+</html>
